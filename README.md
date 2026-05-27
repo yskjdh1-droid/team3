@@ -8,6 +8,8 @@
 - 사용자 기술 스택 추가/삭제 및 수준 관리
 - 채용공고 목록/상세 조회
 - 관리자 채용공고 등록/수정/삭제, 사용자 목록 조회
+- 관리자 페이지에서 잡코리아 개발자 공고 수집 및 DB 저장
+- 수집 공고의 원문 링크 제공 및 채용공고 출처 필터링
 - 채용공고 요구 기술 대비 내 기술 매칭률 계산
 - 기술 카테고리 분포와 채용공고 매칭률 차트
 - 대시보드 인사이트: 포트폴리오 완성도, 부족 기술 우선순위, 최근 프로젝트, 기술 수준 요약
@@ -21,6 +23,7 @@
 - Frontend: React, Vite, React Router, Axios
 - Database: H2
 - Auth: JWT, BCryptPasswordEncoder
+- Crawling: Jsoup
 - Visualization/PDF: Recharts, marked, jsPDF, html2canvas
 
 ## 폴더 구조
@@ -109,6 +112,7 @@ npx playwright install chromium
 - `GET /api/jobs/{id}/match`
 - `GET /api/jobs/matches`
 - `POST /api/admin/jobs`
+- `POST /api/admin/jobs/crawl/jobkorea?keyword=개발자&limit=12`
 - `GET /api/admin/users`
 
 ## ERD 및 테이블 설명
@@ -123,8 +127,33 @@ npx playwright install chromium
 - `Skill`: 전체 기술 스택 마스터
 - `UserSkill`: 사용자가 보유한 기술과 수준
 - `ProjectSkill`: 프로젝트와 기술 스택 연결
-- `JobPost`: 채용공고
+- `JobPost`: 채용공고, 수집 출처, 원문 URL, 외부 공고 ID, 수집 시각
 - `JobSkill`: 채용공고 요구 기술
+
+## 잡코리아 공고 수집 기능
+
+관리자는 관리자 채용공고 페이지에서 검색어와 수집 개수를 입력해 잡코리아 개발자 공고를 DB에 저장할 수 있습니다. 저장된 공고는 기존 샘플 공고와 동일하게 채용공고 목록, 상세 화면, 대시보드 매칭률 계산 대상에 포함됩니다.
+
+동작 흐름:
+
+1. 프론트엔드 관리자 화면에서 `잡코리아 수집` 버튼을 클릭합니다.
+2. `POST /api/admin/jobs/crawl/jobkorea` API가 호출됩니다.
+3. 백엔드가 Jsoup으로 잡코리아 검색 결과와 공고 정보를 읽습니다.
+4. 공고명, 회사명, 직무, 설명, 원문 URL, 외부 공고 ID, 요구 기술 키워드를 정리합니다.
+5. `externalId`와 `sourceName` 기준으로 이미 저장된 공고인지 확인해 중복 저장을 방지합니다.
+6. 수집된 기술명이 기존 `Skill`에 없으면 새 기술로 저장하고, `JobSkill`로 공고와 연결합니다.
+7. 사용자는 채용공고 목록/상세 화면에서 수집 출처, 수집 시각, 원문 공고 링크를 확인할 수 있습니다.
+
+관련 파일:
+
+- `backend/src/main/java/com/example/portfolio/service/JobKoreaCrawlerService.java`: 잡코리아 페이지 요청, HTML 파싱, 공고 정보/기술 키워드 추출
+- `backend/src/main/java/com/example/portfolio/service/JobService.java`: 수집 결과를 `JobPost`, `Skill`, `JobSkill`에 저장하고 중복 여부 처리
+- `backend/src/main/java/com/example/portfolio/controller/AdminJobController.java`: 관리자 전용 잡코리아 수집 API 제공
+- `backend/src/main/java/com/example/portfolio/dto/CrawledJobPost.java`: 크롤링된 공고 1건을 전달하는 내부 DTO
+- `backend/src/main/java/com/example/portfolio/dto/CrawlerResponses.java`: 수집 결과 응답 DTO
+- `backend/src/main/java/com/example/portfolio/entity/JobPost.java`: `sourceName`, `sourceUrl`, `externalId`, `crawledAt` 필드로 수집 공고 메타데이터 관리
+- `backend/src/main/java/com/example/portfolio/repository/JobPostRepository.java`: `sourceName`과 `externalId` 기준 중복 공고 조회
+- `frontend/src/App.jsx`: 관리자 수집 UI, 채용공고 출처 필터, 원문 공고 링크 표시
 
 ## 매칭률 계산 방식
 
@@ -152,9 +181,9 @@ npx playwright install chromium
 - ProjectListPage: 내 프로젝트 목록, 수정/삭제
 - ProjectFormPage: 프로젝트 정보와 사용 기술 선택
 - SkillManagePage: 전체 기술 조회, 내 기술 추가/삭제
-- JobListPage: 공고 목록과 내 매칭률
-- JobDetailPage: 요구 기술, 일치 기술, 부족 기술, 매칭률
-- AdminJobManagePage: ADMIN 전용 채용공고 등록/수정/삭제
+- JobListPage: 공고 목록, 내 매칭률, 출처 필터, 원문 공고 링크
+- JobDetailPage: 요구 기술, 일치 기술, 부족 기술, 매칭률, 수집 공고 원문 링크
+- AdminJobManagePage: ADMIN 전용 채용공고 등록/수정/삭제, 잡코리아 공고 수집
 - AdminUserManagePage: ADMIN 전용 사용자 목록
 
 ## MySQL로 변경하는 방법
@@ -190,12 +219,16 @@ CREATE DATABASE portfolio_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unico
 - 기본 기술: Java, Spring Boot, JPA, Spring Security, REST API, React, JavaScript, HTML, CSS, TypeScript, Next.js, MySQL, H2, PostgreSQL, Redis, GitHub, Figma, Docker, Linux, CI/CD, AWS
 - 샘플 공고: 백엔드 개발자, 프론트엔드 개발자, 풀스택 개발자, 주니어 웹 개발자, React TypeScript 개발자, Spring Security 백엔드, DevOps형 웹 개발자, 클라우드 풀스택 인턴
 - 샘플 프로젝트: 도서 대여 관리 시스템, 포트폴리오 관리 시스템, 팀 프로젝트 협업 대시보드, Docker 배포 실습 랩
+- 잡코리아 수집 공고는 관리자 페이지에서 수집 버튼을 실행하면 H2 DB에 추가 저장됩니다.
 
 ## 검증 결과
 
 - 프론트엔드 `npm run build` 성공
 - 백엔드 `gradlew.bat clean build` 성공
 - `docs/verify.ps1` 전체 자동 검증 성공
+- 잡코리아 공고 수집 API 실행 및 DB 저장 확인
+- 수집 공고 원문 URL 반환 및 브라우저에서 원문 공고 이동 확인
+- 대시보드에서 수집 공고 포함 매칭률 데이터 표시 확인
 - 검증 항목: 회원가입, USER 로그인, ADMIN 로그인, JWT 없는 보호 API 차단, 내 정보 조회, 기술 스택 조회/추가/삭제, 포트폴리오 생성/조회/수정/삭제, 프로젝트 생성/수정/삭제, 채용공고 목록, 전체 매칭률 정렬, 단일 공고 매칭률 공식, USER의 ADMIN API 차단, ADMIN 사용자 조회, ADMIN 채용공고 등록/수정/삭제
 - 브라우저 E2E 검증 항목: USER 로그인 후 대시보드 렌더링, 채용공고 매칭률 표시, 프로젝트 더미 데이터 표시, 기술 스택 더미 데이터 표시, USER 관리자 페이지 접근 거부, 포트폴리오 PDF 버튼 표시, ADMIN 사용자 관리 페이지 렌더링, 브라우저 런타임 오류 없음
 
@@ -203,4 +236,3 @@ CREATE DATABASE portfolio_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unico
 
 - `MatchResult`는 DB 저장 대신 실시간 계산 방식으로 구현했습니다.
 - PDF 내보내기는 프론트에서 현재 포트폴리오 상세 화면을 캡처해 PDF로 저장합니다.
-

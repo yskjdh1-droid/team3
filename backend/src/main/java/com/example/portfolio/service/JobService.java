@@ -2,6 +2,8 @@ package com.example.portfolio.service;
 
 import com.example.portfolio.dto.Requests.JobPostRequest;
 import com.example.portfolio.dto.Requests.JobSkillRequest;
+import com.example.portfolio.dto.CrawledJobPost;
+import com.example.portfolio.dto.CrawlerResponses.JobCrawlerResponse;
 import com.example.portfolio.dto.Responses.JobPostResponse;
 import com.example.portfolio.dto.Responses.JobSkillResponse;
 import com.example.portfolio.dto.Responses.MatchResponse;
@@ -15,6 +17,8 @@ import com.example.portfolio.repository.JobPostRepository;
 import com.example.portfolio.repository.JobSkillRepository;
 import com.example.portfolio.repository.SkillRepository;
 import com.example.portfolio.repository.UserSkillRepository;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -29,13 +33,16 @@ public class JobService {
     private final JobSkillRepository jobSkillRepository;
     private final SkillRepository skillRepository;
     private final UserSkillRepository userSkillRepository;
+    private final JobKoreaCrawlerService jobKoreaCrawlerService;
 
     public JobService(JobPostRepository jobPostRepository, JobSkillRepository jobSkillRepository,
-                      SkillRepository skillRepository, UserSkillRepository userSkillRepository) {
+                      SkillRepository skillRepository, UserSkillRepository userSkillRepository,
+                      JobKoreaCrawlerService jobKoreaCrawlerService) {
         this.jobPostRepository = jobPostRepository;
         this.jobSkillRepository = jobSkillRepository;
         this.skillRepository = skillRepository;
         this.userSkillRepository = userSkillRepository;
+        this.jobKoreaCrawlerService = jobKoreaCrawlerService;
     }
 
     @Transactional(readOnly = true)
@@ -70,6 +77,42 @@ public class JobService {
         JobPost jobPost = findJob(id);
         jobSkillRepository.deleteByJobPost(jobPost);
         jobPostRepository.delete(jobPost);
+    }
+
+    @Transactional
+    public JobCrawlerResponse crawlJobKoreaDeveloperJobs(String keyword, int limit) {
+        List<CrawledJobPost> crawledJobs = jobKoreaCrawlerService.crawlDeveloperJobs(keyword, limit);
+        LocalDateTime crawledAt = LocalDateTime.now();
+        List<JobPostResponse> savedJobs = new ArrayList<>();
+
+        for (CrawledJobPost crawledJob : crawledJobs) {
+            JobPost jobPost = jobPostRepository
+                    .findBySourceNameAndExternalId(jobKoreaCrawlerService.sourceName(), crawledJob.externalId())
+                    .orElseGet(JobPost::new);
+            jobPost.setTitle(crawledJob.title());
+            jobPost.setCompanyName(crawledJob.companyName());
+            jobPost.setPosition(crawledJob.position());
+            jobPost.setDescription(crawledJob.description());
+            jobPost.setSourceName(jobKoreaCrawlerService.sourceName());
+            jobPost.setSourceUrl(crawledJob.sourceUrl());
+            jobPost.setExternalId(crawledJob.externalId());
+            jobPost.setCrawledAt(crawledAt);
+
+            JobPost saved = jobPostRepository.save(jobPost);
+            replaceSkillsByName(saved, crawledJob.skillNames());
+            savedJobs.add(toResponse(saved));
+        }
+
+        String normalizedKeyword = keyword == null || keyword.isBlank() ? "개발자" : keyword.trim();
+        return new JobCrawlerResponse(
+                jobKoreaCrawlerService.sourceName(),
+                normalizedKeyword,
+                Math.max(1, Math.min(limit, 30)),
+                crawledJobs.size(),
+                savedJobs.size(),
+                crawledAt,
+                savedJobs
+        );
     }
 
     @Transactional(readOnly = true)
@@ -111,6 +154,9 @@ public class JobService {
         jobPost.setCompanyName(request.companyName());
         jobPost.setDescription(request.description());
         jobPost.setPosition(request.position());
+        jobPost.setSourceName(request.sourceName());
+        jobPost.setSourceUrl(request.sourceUrl());
+        jobPost.setExternalId(request.externalId());
     }
 
     private void replaceSkills(JobPost jobPost, List<JobSkillRequest> skills) {
@@ -127,6 +173,30 @@ public class JobService {
             jobSkill.setRequiredLevel(skillRequest.requiredLevel() == null ? SkillLevel.BEGINNER : skillRequest.requiredLevel());
             jobSkillRepository.save(jobSkill);
         }
+    }
+
+    private void replaceSkillsByName(JobPost jobPost, List<String> skillNames) {
+        jobSkillRepository.deleteByJobPost(jobPost);
+        if (skillNames == null || skillNames.isEmpty()) {
+            return;
+        }
+
+        for (String skillName : skillNames) {
+            Skill skill = skillRepository.findByName(skillName)
+                    .orElseGet(() -> createSkill(skillName));
+            JobSkill jobSkill = new JobSkill();
+            jobSkill.setJobPost(jobPost);
+            jobSkill.setSkill(skill);
+            jobSkill.setRequiredLevel(SkillLevel.BEGINNER);
+            jobSkillRepository.save(jobSkill);
+        }
+    }
+
+    private Skill createSkill(String skillName) {
+        Skill skill = new Skill();
+        skill.setName(skillName);
+        skill.setCategory(JobKoreaCrawlerService.categoryOf(skillName));
+        return skillRepository.save(skill);
     }
 
     private JobPost findJob(Long id) {

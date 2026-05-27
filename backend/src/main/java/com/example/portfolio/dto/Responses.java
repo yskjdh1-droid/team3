@@ -86,6 +86,10 @@ public class Responses {
             String companyName,
             String description,
             String position,
+            String sourceName,
+            String sourceUrl,
+            String externalId,
+            LocalDateTime crawledAt,
             List<JobSkillResponse> skills
     ) {
         public static JobPostResponse from(JobPost jobPost, List<JobSkillResponse> skills) {
@@ -95,6 +99,10 @@ public class Responses {
                     jobPost.getCompanyName(),
                     jobPost.getDescription(),
                     jobPost.getPosition(),
+                    jobPost.getSourceName(),
+                    jobPost.getSourceUrl(),
+                    jobPost.getExternalId(),
+                    jobPost.getCrawledAt(),
                     skills
             );
         }

@@ -22,6 +22,12 @@ const emptyJob = { title: '', companyName: '', position: '', description: '', sk
 const chartColors = ['#111827', '#374151', '#6b7280', '#9ca3af', '#d97706', '#0f766e', '#1d4ed8'];
 const levelLabels = { BEGINNER: '초급', INTERMEDIATE: '중급', ADVANCED: '고급' };
 
+function openExternalJob(url) {
+  if (!url) return;
+  const popup = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!popup) window.location.href = url;
+}
+
 function getStoredUser() {
   const raw = localStorage.getItem('authUser');
   return raw ? JSON.parse(raw) : null;
@@ -174,7 +180,6 @@ function AuthFrame({ title, subtitle, children }) {
   return (
     <div className="auth-page">
       <section className="auth-hero">
-        <span className="eyebrow">Java + Spring Boot + React</span>
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </section>
@@ -189,21 +194,38 @@ function DashboardPage() {
   const [matches, setMatches] = useState([]);
   const [portfolio, setPortfolio] = useState(null);
   const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadMessage, setLoadMessage] = useState('');
 
   useEffect(() => {
-    Promise.all([
-      api.get('/users/me').then(unwrap),
-      api.get('/users/me/skills').then(unwrap),
-      api.get('/jobs/matches').then(unwrap),
-      api.get('/portfolios/me').then(unwrap),
-      api.get('/projects/me').then(unwrap),
-    ]).then(([meData, skillData, matchData, portfolios, projectData]) => {
-      setMe(meData);
-      setSkills(skillData);
-      setMatches(matchData);
-      setPortfolio(portfolios[0] || null);
-      setProjects(projectData);
-    });
+    let alive = true;
+    async function loadDashboard() {
+      setLoading(true);
+      setLoadMessage('');
+      const results = await Promise.allSettled([
+        api.get('/users/me').then(unwrap),
+        api.get('/users/me/skills').then(unwrap),
+        api.get('/jobs/matches').then(unwrap),
+        api.get('/portfolios/me').then(unwrap),
+        api.get('/projects/me').then(unwrap),
+      ]);
+      if (!alive) return;
+      const [meResult, skillResult, matchResult, portfolioResult, projectResult] = results;
+      if (meResult.status === 'fulfilled') setMe(meResult.value);
+      if (skillResult.status === 'fulfilled') setSkills(skillResult.value);
+      if (matchResult.status === 'fulfilled') setMatches(matchResult.value);
+      if (portfolioResult.status === 'fulfilled') setPortfolio(portfolioResult.value[0] || null);
+      if (projectResult.status === 'fulfilled') setProjects(projectResult.value);
+
+      if (results.some((result) => result.status === 'rejected')) {
+        setLoadMessage('일부 데이터가 아직 준비되지 않았습니다. 로그인 상태와 백엔드 실행 상태를 확인한 뒤 다시 불러옵니다.');
+      }
+      setLoading(false);
+    }
+    loadDashboard();
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const categoryData = Object.values(skills.reduce((acc, skill) => {
@@ -231,6 +253,8 @@ function DashboardPage() {
 
   return (
     <Page title={`${me?.name || ''}님의 대시보드`} action={<Link className="button" to="/portfolio/edit">포트폴리오 작성/수정</Link>}>
+      {loading && <div className="notice">대시보드 데이터를 불러오는 중입니다...</div>}
+      {loadMessage && <div className="notice warning">{loadMessage}</div>}
       <div className="stats-grid">
         <StatCard label="보유 기술" value={`${skills.length}개`} />
         <StatCard label="채용공고" value={`${matches.length}개`} />
@@ -592,6 +616,7 @@ function JobListPage() {
   const [matches, setMatches] = useState([]);
   const [query, setQuery] = useState('');
   const [tier, setTier] = useState('ALL');
+  const [source, setSource] = useState('ALL');
   useEffect(() => {
     api.get('/jobs').then(unwrap).then(setJobs);
     api.get('/jobs/matches').then(unwrap).then(setMatches);
@@ -604,7 +629,8 @@ function JobListPage() {
       const queryMatched = target.includes(query.toLowerCase());
       const rate = match?.matchRate || 0;
       const tierMatched = tier === 'ALL' || (tier === 'HIGH' && rate >= 80) || (tier === 'MID' && rate >= 50 && rate < 80) || (tier === 'LOW' && rate < 50);
-      return queryMatched && tierMatched;
+      const sourceMatched = source === 'ALL' || (source === 'JOBKOREA' && job.sourceName === 'JobKorea') || (source === 'MANUAL' && !job.sourceName);
+      return queryMatched && tierMatched && sourceMatched;
     })
     .sort((a, b) => (matchMap[b.id]?.matchRate || 0) - (matchMap[a.id]?.matchRate || 0));
 
@@ -619,6 +645,11 @@ function JobListPage() {
             <option value="MID">50~79%</option>
             <option value="LOW">50% 미만</option>
           </select>
+          <select value={source} onChange={(e) => setSource(e.target.value)}>
+            <option value="ALL">전체 출처</option>
+            <option value="JOBKOREA">잡코리아 수집</option>
+            <option value="MANUAL">직접 등록</option>
+          </select>
         </div>
       </Card>
       <div className="card-list">
@@ -626,8 +657,12 @@ function JobListPage() {
           <Card key={job.id}>
             <div className="row-between">
               <div>
-                <h3>{job.title}</h3>
+                <div className="job-title-line">
+                  <h3>{job.title}</h3>
+                  {job.sourceName && <span className="source-pill">{job.sourceName}</span>}
+                </div>
                 <p>{job.companyName} / {job.position}</p>
+                {job.crawledAt && <p className="source-note">최근 수집: {job.crawledAt.slice(0, 16).replace('T', ' ')}</p>}
                 <SkillBadges skills={job.skills.map((skill) => ({ ...skill, id: skill.skillId }))} />
                 {matchMap[job.id]?.missingSkills?.length > 0 && (
                   <p className="missing-line">부족: {matchMap[job.id].missingSkills.join(', ')}</p>
@@ -636,6 +671,7 @@ function JobListPage() {
               <div className="match-summary">
                 <strong>{matchMap[job.id]?.matchRate || 0}%</strong>
                 <Link className="outline-button" to={`/jobs/${job.id}`}>상세 보기</Link>
+                {job.sourceUrl && <ExternalJobLink url={job.sourceUrl}>원문 공고</ExternalJobLink>}
               </div>
             </div>
           </Card>
@@ -661,8 +697,11 @@ function JobDetailPage() {
     <Page title={job.title}>
       <div className="grid two">
         <Card title="공고 정보">
+          {job.sourceName && <span className="source-pill">{job.sourceName} 수집 공고</span>}
           <h3>{job.companyName}</h3>
           <p>{job.position}</p>
+          {job.sourceUrl && <p><ExternalJobLink url={job.sourceUrl}>잡코리아 원문 공고 열기</ExternalJobLink></p>}
+          {job.crawledAt && <p className="source-note">수집 시각: {job.crawledAt.slice(0, 16).replace('T', ' ')}</p>}
           <p>{job.description}</p>
           <SkillBadges skills={job.skills.map((skill) => ({ ...skill, id: skill.skillId }))} />
         </Card>
@@ -683,6 +722,10 @@ function AdminJobManagePage() {
   const [skills, setSkills] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyJob);
+  const [crawlKeyword, setCrawlKeyword] = useState('개발자');
+  const [crawlLimit, setCrawlLimit] = useState(12);
+  const [crawlStatus, setCrawlStatus] = useState('');
+  const [isCrawling, setIsCrawling] = useState(false);
 
   const load = () => {
     api.get('/jobs').then(unwrap).then(setJobs);
@@ -718,6 +761,22 @@ function AdminJobManagePage() {
     load();
   };
 
+  const crawlJobKorea = async () => {
+    setIsCrawling(true);
+    setCrawlStatus('잡코리아 개발자 공고를 수집하는 중입니다...');
+    try {
+      const data = unwrap(await api.post('/admin/jobs/crawl/jobkorea', null, {
+        params: { keyword: crawlKeyword, limit: crawlLimit },
+      }));
+      setCrawlStatus(`${data.sourceName}에서 ${data.savedCount}개 공고를 저장했습니다. 수집 시각: ${data.crawledAt.slice(0, 16).replace('T', ' ')}`);
+      load();
+    } catch (err) {
+      setCrawlStatus(err.response?.data?.error || '잡코리아 공고 수집에 실패했습니다.');
+    } finally {
+      setIsCrawling(false);
+    }
+  };
+
   return (
     <Page title="관리자 채용공고 관리">
       <div className="grid two">
@@ -736,11 +795,21 @@ function AdminJobManagePage() {
           </div>
           <button>{editingId ? '수정 저장' : '등록'}</button>
         </form>
-        <Card title="공고 목록">
+        <div className="stacked-panel">
+          <Card title="잡코리아 개발자 공고 수집">
+            <p className="muted">검색어와 개수를 지정하면 잡코리아 검색 결과를 읽어 DB에 저장하고, 기존 매칭률 계산 대상에 바로 포함합니다.</p>
+            <div className="crawler-form">
+              <input value={crawlKeyword} onChange={(e) => setCrawlKeyword(e.target.value)} placeholder="검색어" />
+              <input type="number" min="1" max="30" value={crawlLimit} onChange={(e) => setCrawlLimit(Number(e.target.value))} />
+              <button type="button" onClick={crawlJobKorea} disabled={isCrawling}>{isCrawling ? '수집 중...' : '잡코리아 수집'}</button>
+            </div>
+            {crawlStatus && <p className={crawlStatus.includes('실패') ? 'error' : 'success-note'}>{crawlStatus}</p>}
+          </Card>
+          <Card title="공고 목록">
           <div className="stack-list">
             {jobs.map((job) => (
               <div className="stack-item" key={job.id}>
-                <span>{job.title} <small>{job.companyName}</small></span>
+                <span>{job.title} <small>{job.companyName}{job.sourceName ? ` · ${job.sourceName}` : ''}</small></span>
                 <div className="actions">
                   <button className="outline-button" onClick={() => edit(job)}>수정</button>
                   <button className="danger-button" onClick={() => remove(job.id)}>삭제</button>
@@ -748,7 +817,8 @@ function AdminJobManagePage() {
               </div>
             ))}
           </div>
-        </Card>
+          </Card>
+        </div>
       </div>
     </Page>
   );
@@ -816,6 +886,23 @@ function SkillBadges({ skills = [] }) {
 
 function BadgeList({ items, tone }) {
   return <div className="badges">{items.map((item) => <span className={`badge ${tone}`} key={item}>{item}</span>)}</div>;
+}
+
+function ExternalJobLink({ url, children }) {
+  return (
+    <a
+      className="ghost-link"
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      onClick={(event) => {
+        event.preventDefault();
+        openExternalJob(url);
+      }}
+    >
+      {children}
+    </a>
+  );
 }
 
 function AccessDenied() {

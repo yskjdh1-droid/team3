@@ -538,7 +538,7 @@ small {
 .filter-row {
   display: grid;
   gap: 12px;
-  grid-template-columns: minmax(0, 1fr) 180px;
+  grid-template-columns: minmax(0, 1fr) 180px 160px;
 }
 
 .filter-row input,
@@ -551,6 +551,85 @@ small {
   font-size: 13px;
   font-weight: 700;
   margin-top: 12px;
+}
+
+.job-title-line {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.job-title-line h3 {
+  margin: 0;
+}
+
+.source-pill {
+  background: #ecfeff;
+  border: 1px solid #a5f3fc;
+  border-radius: 999px;
+  color: #0e7490;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 10px;
+}
+
+.source-note {
+  color: #64748b;
+  font-size: 13px;
+  margin: 6px 0 12px;
+}
+
+.notice {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 16px;
+  color: #1e40af;
+  font-weight: 800;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+}
+
+.notice.warning {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+
+.ghost-link {
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.ghost-link:hover {
+  text-decoration: underline;
+}
+
+.stacked-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.crawler-form {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 96px 140px;
+}
+
+.crawler-form input {
+  margin: 0;
+}
+
+.success-note {
+  background: #ecfdf5;
+  border-radius: 12px;
+  color: #047857;
+  font-weight: 800;
+  margin: 14px 0 0;
+  padding: 10px 12px;
 }
 
 .error {
@@ -578,7 +657,8 @@ small {
   .stats-grid,
   .focus-grid,
   .chart-with-legend,
-  .filter-row {
+  .filter-row,
+  .crawler-form {
     grid-template-columns: 1fr;
   }
 
