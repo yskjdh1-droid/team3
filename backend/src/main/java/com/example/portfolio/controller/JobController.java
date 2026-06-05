@@ -1,6 +1,7 @@
 package com.example.portfolio.controller;
 
 import com.example.portfolio.dto.ApiResponse;
+import com.example.portfolio.dto.CrawlerResponses.JobCrawlerStatusResponse;
 import com.example.portfolio.dto.Responses.JobPostResponse;
 import com.example.portfolio.dto.Responses.MatchResponse;
 import com.example.portfolio.service.CurrentUserService;
@@ -26,6 +27,11 @@ public class JobController {
     @GetMapping
     public ApiResponse<List<JobPostResponse>> jobs() {
         return ApiResponse.ok(jobService.getAll());
+    }
+
+    @GetMapping("/crawl-status")
+    public ApiResponse<JobCrawlerStatusResponse> crawlerStatus() {
+        return ApiResponse.ok(jobService.getCrawlerStatus());
     }
 
     @GetMapping("/{id}")
