@@ -74,14 +74,14 @@ function JobList({ data }) {
             </div>
             <div className="row-right">
               <div className="tags-container">
-                <span className="tag-type">✓ {job.position} ×</span>
+                <span className="tag-type">✓ {job.position}</span>
                 {(job.match?.missingSkills || []).slice(0, 2).map((skill) => (
                   <span className="tag-type missing-tag" key={skill}>부족 {skill}</span>
                 ))}
               </div>
               <div className="tags-container">
                 {(job.skills || []).slice(0, 4).map((skill) => (
-                  <span className="tag-skill" key={skill.skillId}>✓ {skill.name} ×</span>
+                  <span className="tag-skill" key={skill.skillId}>✓ {skill.name}</span>
                 ))}
               </div>
               <a className="source-link" href={jobDetailUrl(job)} target="_blank" rel="noreferrer">상세 공고</a>
