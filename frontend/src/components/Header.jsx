@@ -1,8 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import './Header.css';
 
 function Header({ authUser, onLogout }) {
+  const navigate = useNavigate();
+
+  const openAiReview = () => {
+    sessionStorage.setItem('openAiReview', 'true');
+    window.dispatchEvent(new Event('open-ai-review'));
+    navigate('/resume');
+  };
+
   return (
     <header className="main-header">
       <Link to="/" className="logo-placeholder" style={{ textDecoration: 'none' }}>
@@ -15,7 +24,7 @@ function Header({ authUser, onLogout }) {
       <nav className="header-nav">
         <Link to="/jobs"><button>공고 확인하기</button></Link>
         <Link to="/resume"><button>내 이력서</button></Link>
-        <button>AI 첨삭</button>
+        <button type="button" onClick={openAiReview}>AI 첨삭</button>
       </nav>
       <div className="auth-buttons">
         {authUser ? (

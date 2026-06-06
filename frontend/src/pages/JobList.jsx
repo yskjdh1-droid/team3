@@ -24,6 +24,7 @@ function JobList({ data }) {
     .map((job) => ({ ...job, match: matchMap[job.id] }))
     .sort((a, b) => (b.match?.matchRate || 0) - (a.match?.matchRate || 0)), [data.jobs, matchMap]);
   const status = data.crawlStatus;
+  const hasJobs = jobs.length > 0;
 
   return (
     <div className="job-list-page">
@@ -35,8 +36,8 @@ function JobList({ data }) {
         <div className="crawler-status-box">
           <span className={`status-dot ${status?.running ? 'running' : ''}`} />
           <div>
-            <strong>{status?.running ? '자동 수집 진행 중' : '자동 수집 대기 중'}</strong>
-            <p>마지막 갱신: {formatDateTime(status?.lastCrawledAt)}</p>
+            <strong>{status?.running ? '자동 수집 진행 중' : hasJobs ? '자동 수집 완료 / 다음 수집 대기 중' : '자동 수집 준비 중'}</strong>
+            <p>{status?.lastCrawledAt ? `마지막 갱신: ${formatDateTime(status.lastCrawledAt)}` : `기본 공고 ${jobs.length}개 표시 중`}</p>
           </div>
         </div>
       </div>
@@ -60,7 +61,7 @@ function JobList({ data }) {
         </div>
       </div>
 
-      {status?.lastError && <p className="job-message error">{status.lastError}</p>}
+      {status?.lastError && !hasJobs && <p className="job-message error">{status.lastError}</p>}
 
       <div className="list-container">
         {jobs.map((job) => (

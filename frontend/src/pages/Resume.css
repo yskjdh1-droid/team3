@@ -1,11 +1,11 @@
 .resume-page {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1420px;
   margin: 0 auto;
-  padding: 40px 20px;
+  padding: 38px 22px 56px;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 24px;
   text-align: left;
 }
 
@@ -15,17 +15,27 @@
   align-items: center;
   gap: 18px;
   border: 1px solid #d1d5db;
-  border-radius: 18px;
-  background: #fff;
-  padding: 22px 26px;
-  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.08);
+  border-radius: 24px;
+  background: linear-gradient(135deg, #fff 0%, #f8fafc 100%);
+  padding: 24px 28px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 7px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
 }
 
 .resume-action-bar h2 {
-  margin: 0 0 6px;
+  margin: 0 0 7px;
   color: #111827;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 900;
+  letter-spacing: -0.04em;
 }
 
 .resume-action-bar p {
@@ -35,219 +45,205 @@
   font-weight: 700;
 }
 
-.pdf-export-btn {
-  border: 1px solid #111827;
-  border-radius: 12px;
-  background: #111827;
-  color: #fff;
-  padding: 13px 18px;
-  font-size: 15px;
-  font-weight: 900;
-  cursor: pointer;
-  white-space: nowrap;
+.resume-action-buttons,
+.editor-bottom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.pdf-export-btn:disabled {
-  opacity: 0.65;
-  cursor: wait;
+.resume-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 24px;
+  align-items: start;
+}
+
+.resume-preview-panel,
+.resume-editor-panel {
+  min-width: 0;
+}
+
+.resume-profile-card,
+.intro-letter-card,
+.editor-card {
+  border: 1px solid #d1d5db;
+  border-radius: 22px;
+  background-color: #fff;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
 }
 
 .resume-profile-card {
-  border: 1px solid #000;
-  border-radius: 15px;
   padding: 30px;
-  background-color: #fff;
   position: relative;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-}
-
-.add-info-btn {
-  position: absolute;
-  top: 25px;
-  right: 25px;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #000;
-  border-radius: 50%;
-  background-color: #fff;
-  font-size: 18px;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 .resume-header-flex {
   display: flex;
-  gap: 25px;
+  gap: 24px;
   align-items: flex-start;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 25px;
-  margin-bottom: 25px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
 }
 
 .resume-avatar-box {
-  width: 90px;
-  height: 110px;
-  border: 1px solid #000;
-  border-radius: 4px;
-  font-size: 48px;
+  width: 92px;
+  height: 112px;
+  border: 1px solid #111827;
+  border-radius: 16px;
+  color: #111827;
+  font-size: 28px;
+  font-weight: 900;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #f9f9f9;
+  background: #f8fafc;
   flex-shrink: 0;
 }
 
 .resume-details-grid {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .info-row {
   display: flex;
-  align-items: center;
-  min-height: 28px;
+  align-items: flex-start;
+  min-height: 30px;
 }
 
 .info-label {
-  font-size: 16px;
-  font-weight: bold;
-  width: 45px;
-  color: #333;
+  font-size: 15px;
+  font-weight: 900;
+  width: 76px;
+  color: #111827;
   flex-shrink: 0;
 }
 
-.info-tags-group {
+.info-tags-group,
+.bottom-tags-container {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-left: 15px;
 }
 
 .info-content-blank {
-  margin-left: 15px;
+  color: #334155;
+  font-weight: 800;
+}
+
+.tag-type,
+.tag-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
 }
 
 .tag-type {
-  font-size: 12px;
-  border: 1px solid #ccc;
-  border-radius: 12px;
-  padding: 3px 10px;
+  border: 1px solid #d1d5db;
   background-color: #fff;
-  color: #555;
+  color: #475569;
+  padding: 8px 10px;
 }
 
-/* 하단 영역 (기타사항, 업무스택) 간격 압축 */
+.tag-skill {
+  border: 1px solid #111827;
+  background-color: #111827;
+  color: #fff;
+  padding: 9px 11px;
+}
+
+.editable-tag {
+  padding-right: 6px;
+}
+
+.tag-remove-btn {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.08);
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tag-skill .tag-remove-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.tag-remove-btn:hover,
+.project-delete-btn:hover {
+  transform: scale(1.08);
+}
+
 .resume-bottom-section {
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 22px;
-  margin-bottom: 22px;
+  gap: 18px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
 }
 
 .bottom-info-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-start;
 }
 
 .section-title {
-  font-size: 16px;
-  font-weight: bold;
+  font-size: 17px;
+  font-weight: 900;
   margin: 0;
-  color: #333;
-}
-
-.bottom-tags-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: 100%;
-}
-
-.tag-skill {
-  font-size: 12px;
-  border: 1px solid #000;
-  border-radius: 8px;
-  padding: 4px 12px;
-  background-color: #222;
-  color: #fff;
-}
-
-/* 자기소개서 영역 */
-.intro-letter-card {
-  border: 1px solid #000;
-  border-radius: 15px;
-  padding: 30px;
-  background-color: #fff;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-}
-
-.intro-letter-card h3 {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 15px;
-}
-
-.intro-textarea {
-  width: 100%;
-  height: 200px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 15px;
-  font-size: 14px;
-  resize: vertical;
-  outline: none;
-  margin-bottom: 12px;
-}
-
-.intro-textarea:focus {
-  border-color: #000;
-}
-
-.markdown-area {
-  height: 280px;
-  font-family: Consolas, 'Courier New', monospace;
-}
-
-.resume-save-btn {
-  border: 1px solid #111;
-  border-radius: 10px;
-  background: #111;
-  color: #fff;
-  padding: 10px 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.resume-message {
-  margin: 0 0 12px;
-  color: #2563eb;
-  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.03em;
 }
 
 .pdf-project-section,
 .pdf-markdown-preview {
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .pdf-project-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .pdf-project-card {
+  position: relative;
   border: 1px solid #e5e7eb;
-  border-radius: 14px;
+  border-radius: 18px;
   background: #f8fafc;
-  padding: 16px;
+  padding: 18px;
+}
+
+.project-delete-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #d1d5db;
+  border-radius: 50%;
+  background: #fff;
+  color: #111827;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 900;
 }
 
 .pdf-project-card strong,
@@ -257,23 +253,24 @@
 }
 
 .pdf-project-card strong {
+  padding-right: 34px;
   color: #111827;
   font-size: 16px;
   font-weight: 900;
 }
 
 .pdf-project-card span {
-  margin-top: 5px;
+  margin-top: 6px;
   color: #64748b;
   font-size: 12px;
   font-weight: 800;
 }
 
 .pdf-project-card p {
-  margin: 10px 0;
+  margin: 11px 0;
   color: #334155;
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .pdf-project-card small {
@@ -284,21 +281,21 @@
 }
 
 .pdf-introduction {
-  margin: 12px 0;
+  margin: 14px 0;
   border-left: 4px solid #111827;
-  padding: 8px 0 8px 14px;
+  padding: 9px 0 9px 14px;
   color: #334155;
-  font-weight: 700;
-  line-height: 1.6;
+  font-weight: 800;
+  line-height: 1.65;
 }
 
 .markdown-preview-box {
   border: 1px solid #e5e7eb;
-  border-radius: 14px;
+  border-radius: 18px;
   background: #fff;
-  padding: 18px;
+  padding: 20px;
   color: #111827;
-  line-height: 1.65;
+  line-height: 1.7;
 }
 
 .markdown-preview-box h1,
@@ -316,19 +313,357 @@
 
 .markdown-preview-box pre {
   overflow: auto;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #0f172a;
   color: #fff;
   padding: 14px;
 }
 
+.resume-editor-panel {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.editor-card {
+  padding: 20px;
+}
+
+.editor-card h3,
+.intro-letter-card h3 {
+  margin: 0 0 14px;
+  color: #111827;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.inline-form,
+.project-form-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.inline-form {
+  grid-template-columns: 1fr 110px 74px;
+}
+
+.inline-form:has(input) {
+  grid-template-columns: 1fr 74px;
+}
+
+.inline-form input,
+.inline-form select,
+.project-form-grid input,
+.project-form-grid textarea,
+.intro-textarea {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #fff;
+  color: #111827;
+  padding: 11px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+}
+
+.inline-form input:focus,
+.inline-form select:focus,
+.project-form-grid input:focus,
+.project-form-grid textarea:focus,
+.intro-textarea:focus {
+  border-color: #111827;
+}
+
+.inline-form button,
+.wide-action-btn,
+.resume-save-btn,
+.pdf-export-btn {
+  border: 1px solid #111827;
+  border-radius: 12px;
+  background: #111827;
+  color: #fff;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.resume-save-btn.secondary,
+.pdf-export-btn.ghost {
+  background: #fff;
+  color: #111827;
+}
+
+.pdf-export-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.project-form-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.project-form-grid textarea {
+  grid-column: 1 / -1;
+  min-height: 90px;
+  resize: vertical;
+}
+
+.skill-choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.skill-choice-grid button {
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.skill-choice-grid button.selected {
+  border-color: #111827;
+  background: #111827;
+  color: #fff;
+}
+
+.wide-action-btn {
+  width: 100%;
+}
+
+.intro-letter-card {
+  padding: 24px;
+}
+
+.intro-textarea {
+  min-height: 150px;
+  resize: vertical;
+  margin-bottom: 12px;
+}
+
+.markdown-area {
+  min-height: 260px;
+  font-family: Consolas, 'Courier New', monospace;
+}
+
+.resume-message {
+  margin: 0;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  background: #eff6ff;
+  padding: 12px 14px;
+  color: #1d4ed8;
+  font-weight: 900;
+}
+
+.pdf-exporting .no-pdf {
+  display: none !important;
+}
+
+.ai-review-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.58);
+  padding: 24px;
+}
+
+.ai-review-modal {
+  width: min(1120px, 100%);
+  max-height: min(86vh, 760px);
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.35);
+}
+
+.ai-review-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 24px 28px 18px;
+  backdrop-filter: blur(12px);
+}
+
+.ai-review-head h3 {
+  margin: 0;
+  color: #111827;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.ai-close-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 50%;
+  background: #fff;
+  color: #111827;
+  cursor: pointer;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.ai-review-section {
+  padding: 26px 28px 30px;
+}
+
+.ai-lead {
+  margin: 0 0 18px;
+  color: #334155;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+
+.ai-notice-box,
+.ai-result-card,
+.ai-compare-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  background: #f8fafc;
+  padding: 18px;
+}
+
+.ai-notice-box {
+  display: grid;
+  gap: 8px;
+}
+
+.ai-notice-box strong,
+.ai-result-card h4,
+.ai-compare-card h4 {
+  margin: 0 0 8px;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.ai-notice-box span,
+.ai-result-card p,
+.ai-result-card li,
+.ai-compare-card p,
+.ai-compare-card pre {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.ai-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ai-result-card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.ai-result-card.danger {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.ai-result-card.focus {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.ai-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.ai-compare-card.improved {
+  border-color: #bbf7d0;
+  background: #ecfdf5;
+}
+
+.ai-compare-card strong {
+  display: block;
+  margin: 12px 0 6px;
+  color: #111827;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.ai-compare-card pre {
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 12px;
+  font-family: Consolas, 'Courier New', monospace;
+}
+
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+@media (max-width: 1050px) {
+  .resume-layout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .resume-editor-panel {
+    position: static;
+  }
+}
+
 @media (max-width: 760px) {
-  .resume-action-bar {
+  .resume-action-bar,
+  .resume-header-flex {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .pdf-project-list {
+  .resume-action-buttons,
+  .editor-bottom-actions {
+    flex-direction: column;
+  }
+
+  .pdf-project-list,
+  .project-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .inline-form,
+  .inline-form:has(input) {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-grid,
+  .ai-compare-grid {
     grid-template-columns: 1fr;
   }
 }
